@@ -1,15 +1,41 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import { useColorScheme } from 'react-native';
+import { Slot } from 'expo-router';
+import { Provider } from 'react-redux';
+import store from '../redux/store';
+import { ThemeProvider, ThemeContext } from '../context/ThemeContext';
+import { useContext, useEffect } from 'react';
+import { View } from 'react-native';
+import * as SplashScreen from 'expo-splash-screen';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+SplashScreen.preventAutoHideAsync();
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+function MainApp() {
+  const { isDarkMode } = useContext(ThemeContext);
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <View style={{ flex: 1, backgroundColor: isDarkMode ? '#000' : '#fff' }}>
+      <Slot /> 
+    </View>
+  );
+}
+
+export default function RootLayout() {
+ useEffect(() => {
+    async function prepare() {
+      try {
+        await new Promise(resolve => setTimeout(resolve, 2000)); 
+      } catch (e) {
+        console.warn(e);
+      } finally {
+        await SplashScreen.hideAsync();
+      }
+    }
+
+    prepare();
+  }, []);
+  return (
+    <Provider store={store}>
+      <ThemeProvider>
+        <MainApp />
+      </ThemeProvider>
+    </Provider>
   );
 }
